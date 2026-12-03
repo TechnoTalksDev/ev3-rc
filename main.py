@@ -1,6 +1,7 @@
 import time
 import pygame
 import rpyc
+from power_plotter import PowerPlotter
 
 # Initialize Pygame
 pygame.init()
@@ -40,6 +41,10 @@ print("Connected to lights")
 ev3dev2_power = conn.modules["ev3dev2.power"]
 power = ev3dev2_power.PowerSupply()
 print("Connected to power")
+
+# initialize power plotter
+plotter = PowerPlotter(window_seconds=10)
+print("Power plotter initialized")
 
 # intialize motors
 ev3dev2_motor = conn.modules["ev3dev2.motor"]
@@ -108,11 +113,17 @@ try:
         amps = power.measured_amps
         watts = voltage * amps
         print(f"Power: {watts:.2f}W")
+        
+        # Add data point to live plotter
+        plotter.add_data_point(watts)
+        plotter.update_plot()  # Update the plot
 
         last_time = time.time()
         pygame.time.wait(10)
 
 finally:
     # clean up
+    print("Closing power plotter...")
+    plotter.close()
     joystick.quit()
     pygame.quit()
